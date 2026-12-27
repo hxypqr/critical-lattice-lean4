@@ -1,0 +1,453 @@
+Lean 4.32.1
+mathlib 520045ab14e26149ee970e2e617ca04b09bde5d6
+Cached dependency override used during local verification.
+Explicit theorem hypotheses are visible in the statements below.
+
+Build completed successfully (8684 jobs).
+Replaying 561 logical declarations from 29 modules, excluding 0 generated helpers.
+Kernel replay into mathlib succeeded, including CriticalLattice.Moments.prune.
+
+def CriticalLattice.Harmonic.{u_1} : {d : ℕ} →
+  {E : Type u_1} → [inst : NormedAddCommGroup E] → [NormedSpace ℝ E] → (CriticalLattice.Point d → E) → Prop :=
+fun {d} {E} [NormedAddCommGroup E] [NormedSpace ℝ E] u =>
+  ∀ (x : CriticalLattice.Point d),
+    (2 * ↑d) • u x = ∑ i, (u (x + CriticalLattice.axis i) + u (x - CriticalLattice.axis i))
+structure CriticalLattice.Plane (d : ℕ) : Type
+number of parameters: 1
+fields:
+  CriticalLattice.Plane.block : Fin (d - CriticalLattice.K d) → Finset (Fin d)
+  CriticalLattice.Plane.disjoint : ∀ (i j : Fin (d - CriticalLattice.K d)),
+      i ≠ j → Disjoint (self.block i) (self.block j)
+  CriticalLattice.Plane.shape : ∀ (i : Fin (d - CriticalLattice.K d)),
+      (self.block i).card = 2 ∨ Even d ∧ (self.block i).card = 3
+  CriticalLattice.Plane.oneTriple : ∀ (i j : Fin (d - CriticalLattice.K d)),
+      (self.block i).card = 3 → (self.block j).card = 3 → i = j
+  CriticalLattice.Plane.sign : Fin d → ℤ
+  CriticalLattice.Plane.unit : ∀ (j : Fin d), self.sign j = 1 ∨ self.sign j = -1
+  CriticalLattice.Plane.level : Fin (d - CriticalLattice.K d) → ℤ
+constructor:
+  CriticalLattice.Plane.mk {d : ℕ} (block : Fin (d - CriticalLattice.K d) → Finset (Fin d))
+    (disjoint : ∀ (i j : Fin (d - CriticalLattice.K d)), i ≠ j → Disjoint (block i) (block j))
+    (shape : ∀ (i : Fin (d - CriticalLattice.K d)), (block i).card = 2 ∨ Even d ∧ (block i).card = 3)
+    (oneTriple : ∀ (i j : Fin (d - CriticalLattice.K d)), (block i).card = 3 → (block j).card = 3 → i = j)
+    (sign : Fin d → ℤ) (unit : ∀ (j : Fin d), sign j = 1 ∨ sign j = -1) (level : Fin (d - CriticalLattice.K d) → ℤ) :
+    CriticalLattice.Plane d
+def CriticalLattice.Plane.Holds : {d : ℕ} → CriticalLattice.Plane d → CriticalLattice.Point d → Prop :=
+fun {d} P x => ∀ (i : Fin (d - CriticalLattice.K d)), ∑ j ∈ P.block i, P.sign j * x j = P.level i
+def CriticalLattice.PlaneSupported.{u_1} : {d : ℕ} →
+  {E : Type u_1} → [NormedAddCommGroup E] → (CriticalLattice.Point d → E) → Prop :=
+fun {d} {E} [NormedAddCommGroup E] u => ∃ ps, ∀ (x : CriticalLattice.Point d), u x ≠ 0 → CriticalLattice.Covered ps x
+def CriticalLattice.SparseHarmonic.{u_1} : {d : ℕ} →
+  {E : Type u_1} → [inst : NormedAddCommGroup E] → [NormedSpace ℝ E] → (CriticalLattice.Point d → E) → Prop :=
+fun {d} {E} [NormedAddCommGroup E] [NormedSpace ℝ E] u => CriticalLattice.Harmonic u ∧ CriticalLattice.PlaneSupported u
+def CriticalLattice.ZeroType.{u_1} : {d : ℕ} →
+  {E : Type u_1} → [NormedAddCommGroup E] → (CriticalLattice.Point d → E) → Prop :=
+fun {d} {E} [NormedAddCommGroup E] u =>
+  ∀ (ε : ℝ), 0 < ε → ∃ R₀, ∀ R ≥ R₀, ∀ x ∈ CriticalLattice.box d R, ‖u x‖ ≤ Real.exp (ε * ↑R)
+def CriticalLattice.CriticalCount : {d : ℕ} → (ℕ → CriticalLattice.Point d → Prop) → Prop :=
+fun {d} p => ∃ C R₀, ∀ R ≥ R₀, (Finset.filter (p R) (CriticalLattice.box d R)).card ≤ C * R ^ CriticalLattice.K d
+def CriticalLattice.SmallLowerSet : {d : ℕ} → (CriticalLattice.Point d → ℝ) → ℝ → Prop :=
+fun {d} u b => CriticalLattice.CriticalCount fun x x_1 => u x_1 < b
+def CriticalLattice.SmallUpperNorm.{u_1} : {d : ℕ} →
+  {E : Type u_1} → [NormedAddCommGroup E] → (CriticalLattice.Point d → E) → ℝ → Prop :=
+fun {d} {E} [NormedAddCommGroup E] u B => CriticalLattice.CriticalCount fun x x_1 => B < ‖u x_1‖
+def CriticalLattice.SmallExponentialLower : {d : ℕ} → (CriticalLattice.Point d → ℝ) → Prop :=
+fun {d} u => ∀ (ε : ℝ), 0 < ε → CriticalLattice.CriticalCount fun R x => u x < -Real.exp (ε * ↑R)
+def CriticalLattice.SmallExponentialNorm.{u_1} : {d : ℕ} →
+  {E : Type u_1} → [NormedAddCommGroup E] → (CriticalLattice.Point d → E) → Prop :=
+fun {d} {E} [NormedAddCommGroup E] u =>
+  ∀ (ε : ℝ), 0 < ε → CriticalLattice.CriticalCount fun R x => Real.exp (ε * ↑R) < ‖u x‖
+def CriticalLattice.Fixed.{u_1} : {d : ℕ} →
+  {E : Type u_1} → [inst : NormedAddCommGroup E] → [NormedSpace ℝ E] → (CriticalLattice.Point d → E) → E → Prop :=
+fun {d} {E} [NormedAddCommGroup E] [NormedSpace ℝ E] u c => CriticalLattice.SparseHarmonic fun x => u x - c
+def CriticalLattice.Background.{u_1} : {d : ℕ} →
+  {E : Type u_1} →
+    [inst : NormedAddCommGroup E] →
+      [NormedSpace ℝ E] → (CriticalLattice.Point d → E) → (CriticalLattice.Point d → E) → Prop :=
+fun {d} {E} [NormedAddCommGroup E] [NormedSpace ℝ E] u w =>
+  CriticalLattice.Harmonic w ∧ CriticalLattice.ZeroType w ∧ CriticalLattice.SparseHarmonic (u - w)
+def CriticalLattice.RealFixedForward : ℕ → Prop :=
+fun d =>
+  ∀ (u : CriticalLattice.Point d → ℝ) (b : ℝ),
+    CriticalLattice.Harmonic u → CriticalLattice.SmallLowerSet u b → ∃ c, b ≤ c ∧ CriticalLattice.Fixed u c
+def CriticalLattice.RealMovingForward : ℕ → Prop :=
+fun d =>
+  ∀ (u : CriticalLattice.Point d → ℝ),
+    CriticalLattice.Harmonic u → CriticalLattice.SmallExponentialLower u → ∃ w, CriticalLattice.Background u w
+def CriticalLattice.EvenReduction : ℕ → ℕ :=
+fun d => if Even d then d else d + 1
+def CriticalLattice.HeavyAt : {d : ℕ} →
+  (ℕ → Finset (CriticalLattice.Point d)) → ℕ → ℕ → CriticalLattice.Point d → Prop :=
+fun {d} sites A B x =>
+  ∃ N, ∀ R ≥ N, ∃ P, CriticalLattice.Close B P x ∧ R ^ CriticalLattice.K d ≤ A * (Finset.filter P.Holds (sites R)).card
+structure CriticalLattice.Carrier (d : ℕ) : Type
+number of parameters: 1
+fields:
+  CriticalLattice.Carrier.rank : ℕ
+  CriticalLattice.Carrier.bound : d - CriticalLattice.K d ≤ self.rank
+  CriticalLattice.Carrier.F : CriticalLattice.Normals d self.rank
+  CriticalLattice.Carrier.independent : Function.Surjective ⇑self.F
+  CriticalLattice.Carrier.level : CriticalLattice.Euclid self.rank
+constructor:
+  CriticalLattice.Carrier.mk {d : ℕ} (rank : ℕ) (bound : d - CriticalLattice.K d ≤ rank)
+    (F : CriticalLattice.Normals d rank) (independent : Function.Surjective ⇑F) (level : CriticalLattice.Euclid rank) :
+    CriticalLattice.Carrier d
+def CriticalLattice.Amplified.{u_1} : {d : ℕ} →
+  {E : Type u_1} → [NormedAddCommGroup E] → (CriticalLattice.Point d → E) → Prop :=
+fun {d} {E} [NormedAddCommGroup E] v =>
+  ∃ η,
+    0 < η ∧
+      ∃ A B, ∀ (x : CriticalLattice.Point d), v x ≠ 0 → CriticalLattice.HeavyAt (CriticalLattice.largeSites v η) A B x
+def CriticalLattice.LowerTails : ℕ → Prop :=
+fun d =>
+  ∀ (u : CriticalLattice.Point d → ℝ),
+    CriticalLattice.Harmonic u → CriticalLattice.SmallExponentialLower u → CriticalLattice.SmallExponentialNorm u
+def CriticalLattice.FixedLocal : ℕ → Prop :=
+fun d =>
+  ∀ (u : CriticalLattice.Point d → ℝ) (b : ℝ),
+    CriticalLattice.Harmonic u → CriticalLattice.SmallLowerSet u b → ∃ c, CriticalLattice.Amplified (u - fun x => c)
+def CriticalLattice.MovingLocal : ℕ → Prop :=
+fun d =>
+  ∀ (u : CriticalLattice.Point d → ℝ),
+    CriticalLattice.Harmonic u →
+      CriticalLattice.SmallExponentialNorm u →
+        ∃ w, CriticalLattice.Harmonic w ∧ CriticalLattice.ZeroType w ∧ CriticalLattice.Amplified (u - w)
+structure CriticalLattice.Amplification.Frame (d r : ℕ) : Type
+number of parameters: 2
+fields:
+  CriticalLattice.Amplification.Frame.P : CriticalLattice.Plane d
+  CriticalLattice.Amplification.Frame.a : CriticalLattice.Point d
+  CriticalLattice.Amplification.Frame.L : CriticalLattice.Point r →+ CriticalLattice.Point d
+  CriticalLattice.Amplification.Frame.full : r + 1 = CriticalLattice.K d
+  CriticalLattice.Amplification.Frame.independent : Function.Injective
+      (CriticalLattice.Amplification.grid self.a self.L)
+  CriticalLattice.Amplification.Frame.tangent : ∀ (q : ℤ × CriticalLattice.Point r),
+      self.P.normals (CriticalLattice.realPoint (CriticalLattice.Amplification.grid self.a self.L q)) = 0
+constructor:
+  CriticalLattice.Amplification.Frame.mk {d r : ℕ} (P : CriticalLattice.Plane d) (a : CriticalLattice.Point d)
+    (L : CriticalLattice.Point r →+ CriticalLattice.Point d) (full : r + 1 = CriticalLattice.K d)
+    (independent : Function.Injective (CriticalLattice.Amplification.grid a L))
+    (tangent :
+      ∀ (q : ℤ × CriticalLattice.Point r),
+        P.normals (CriticalLattice.realPoint (CriticalLattice.Amplification.grid a L q)) = 0) :
+    CriticalLattice.Amplification.Frame d r
+def CriticalLattice.Amplification.Mode.{u_1} : {d r : ℕ} →
+  {E : Type u_1} →
+    [inst : NormedAddCommGroup E] →
+      [NormedSpace ℝ E] → CriticalLattice.Amplification.Frame d r → (CriticalLattice.Point d → E) → Prop :=
+fun {d r} {E} [NormedAddCommGroup E] [NormedSpace ℝ E] F u =>
+  (∀ (x : CriticalLattice.Point d), (2 * ↑d) • u x = u (x + F.a) + u (x - F.a)) ∧
+    ∀ (x : CriticalLattice.Point d) (i : Fin r), ‖u (x + F.L (CriticalLattice.axis i))‖ = ‖u x‖
+def CriticalLattice.Amplification.PositiveRelation.{u_1} : {d : ℕ} →
+  {I : Type u_1} → [Fintype I] → (CriticalLattice.Point d → ℝ) → (I → CriticalLattice.Point d) → Prop :=
+fun {d} {I} [Fintype I] u a => ∀ (x : CriticalLattice.Point d), ∑ i, u (x + a i) = 0
+def CriticalLattice.Amplification.BlockStep.{u_1} : {d : ℕ} →
+  {E : Type u_1} → [NormedAddCommGroup E] → (CriticalLattice.Point d → E) → CriticalLattice.Point d → Prop :=
+fun {d} {E} [NormedAddCommGroup E] u v =>
+  (∀ (x : CriticalLattice.Point d), u (x + v) + u x = 0) ∨
+    ∃ a b,
+      v = a + a + a ∧
+        (∀ (x : CriticalLattice.Point d), u (x + a) + u (x + b) + u x = 0) ∧
+          ∀ (x : CriticalLattice.Point d), u (x - a) + u (x - b) + u x = 0
+def CriticalLattice.Amplification.FirstOrder.{u_1} : {d r : ℕ} →
+  {E : Type u_1} →
+    [inst : NormedAddCommGroup E] →
+      [NormedSpace ℝ E] → CriticalLattice.Amplification.Frame d r → (CriticalLattice.Point d → E) → Prop :=
+fun {d r} {E} [NormedAddCommGroup E] [NormedSpace ℝ E] F u =>
+  (∀ (x : CriticalLattice.Point d), (2 * ↑d) • u x = u (x + F.a) + u (x - F.a)) ∧
+    ∀ (i : Fin r), CriticalLattice.Amplification.BlockStep u (F.L (CriticalLattice.axis i))
+CriticalLattice.K_lt {d : ℕ} (h : 3 ≤ d) : CriticalLattice.K d < d
+CriticalLattice.Plane.box_count {d : ℕ} (P : CriticalLattice.Plane d) (hd : 3 ≤ d) (x : CriticalLattice.Point d)
+  (R : ℕ) : {z ∈ CriticalLattice.box d R | P.Holds (x + z)}.card ≤ (2 * R + 1) ^ CriticalLattice.K d
+CriticalLattice.covered_count {d : ℕ} (hd : 3 ≤ d) (planes : Finset (CriticalLattice.Plane d))
+  (x : CriticalLattice.Point d) (R : ℕ) :
+  {z ∈ CriticalLattice.box d R | CriticalLattice.Covered planes (x + z)}.card ≤
+    planes.card * (2 * R + 1) ^ CriticalLattice.K d
+CriticalLattice.exists_hole {d : ℕ} (hd : 3 ≤ d) (planes : Finset (CriticalLattice.Plane d))
+  (x : CriticalLattice.Point d) : ∃ z ∈ CriticalLattice.box d planes.card, ¬CriticalLattice.Covered planes (x + z)
+CriticalLattice.Harmonic.walk_deficit.{u_1} {d n : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {u : CriticalLattice.Point d → E} (hd : 3 ≤ d) (hu : CriticalLattice.Harmonic u) (x : CriticalLattice.Point d) (M : ℝ)
+  {z : CriticalLattice.Point d} (w : CriticalLattice.Walk n z) (hb : ∀ a ∈ CriticalLattice.box d n, ‖u (x + a)‖ ≤ M) :
+  M - ‖u (x + z)‖ ≤ (2 * ↑d) ^ n * (M - ‖u x‖)
+CriticalLattice.Harmonic.escape.{u_1} {d n : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {u : CriticalLattice.Point d → E} (hd : 3 ≤ d) (hu : CriticalLattice.Harmonic u) (x : CriticalLattice.Point d)
+  (hx : 0 < ‖u x‖) {z : CriticalLattice.Point d} (w : CriticalLattice.Walk n z) (hz : u (x + z) = 0) :
+  ∃ a ∈ CriticalLattice.box d n, (1 + 1 / (2 * ↑d) ^ n) * ‖u x‖ < ‖u (x + a)‖
+CriticalLattice.uniform_holes.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {u : CriticalLattice.Point d → E} (hd : 3 ≤ d) (hu : CriticalLattice.Harmonic u) (hz : CriticalLattice.ZeroType u)
+  (s : Finset (CriticalLattice.Point d)) (hs : ∀ (x : CriticalLattice.Point d), ∃ z ∈ s, u (x + z) = 0) : u = 0
+CriticalLattice.sparse_zero.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {u : CriticalLattice.Point d → E} (hd : 3 ≤ d) (hu : CriticalLattice.Harmonic u) (hz : CriticalLattice.ZeroType u)
+  (hs : CriticalLattice.PlaneSupported u) : u = 0
+CriticalLattice.decomposition_unique.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E] (hd : 3 ≤ d)
+  {w v w' v' : CriticalLattice.Point d → E} (hw : CriticalLattice.Harmonic w) (hw' : CriticalLattice.Harmonic w')
+  (hz : CriticalLattice.ZeroType w) (hz' : CriticalLattice.ZeroType w') (hv : CriticalLattice.PlaneSupported v)
+  (hv' : CriticalLattice.PlaneSupported v') (he : w + v = w' + v') : w = w' ∧ v = v'
+CriticalLattice.constant_unique.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E] (hd : 3 ≤ d)
+  {c c' : E} {v v' : CriticalLattice.Point d → E} (hv : CriticalLattice.PlaneSupported v)
+  (hv' : CriticalLattice.PlaneSupported v') (he : (fun x => c) + v = (fun x => c') + v') : c = c' ∧ v = v'
+CriticalLattice.count_meets_complement.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] (hd : 3 ≤ d)
+  {p : ℕ → CriticalLattice.Point d → Prop} (hc : CriticalLattice.CriticalCount p) {v : CriticalLattice.Point d → E}
+  (hv : CriticalLattice.PlaneSupported v) (N : ℕ) : ∃ R ≥ N, ∃ x ∈ CriticalLattice.box d R, v x = 0 ∧ ¬p R x
+CriticalLattice.lower_one_sided_iff {d : ℕ} (hd : 3 ≤ d) {v : CriticalLattice.Point d → ℝ}
+  (hv : CriticalLattice.PlaneSupported v) (c b : ℝ) : CriticalLattice.SmallLowerSet (fun x => c + v x) b ↔ b ≤ c
+CriticalLattice.upper_norm_iff.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] (hd : 3 ≤ d)
+  {v : CriticalLattice.Point d → E} (hv : CriticalLattice.PlaneSupported v) (c : E) (B : ℝ) :
+  CriticalLattice.SmallUpperNorm (fun x => c + v x) B ↔ ‖c‖ ≤ B
+CriticalLattice.moving_threshold.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] (hd : 3 ≤ d)
+  {v w : CriticalLattice.Point d → E} (hv : CriticalLattice.PlaneSupported v) (hw : CriticalLattice.ZeroType w) :
+  CriticalLattice.SmallExponentialNorm (w + v)
+CriticalLattice.moving_lower_threshold {d : ℕ} (hd : 3 ≤ d) {v w : CriticalLattice.Point d → ℝ}
+  (hv : CriticalLattice.PlaneSupported v) (hw : CriticalLattice.ZeroType w) :
+  CriticalLattice.SmallExponentialLower (w + v)
+CriticalLattice.local_inverse.{u_1} {d r : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {u : CriticalLattice.Point d → E} {x : CriticalLattice.Point d} {F : CriticalLattice.Normals d r} (hd : 3 ≤ d)
+  (hu : CriticalLattice.Harmonic u) (hx : u x ≠ 0) (hr : d - CriticalLattice.K d ≤ r) (hs : Function.Surjective ⇑F)
+  (h : CriticalLattice.LocalFlat F u x) :
+  r = d - CriticalLattice.K d ∧
+    ∃ P, ∀ (y : CriticalLattice.Point d), F (CriticalLattice.realPoint y) = F (CriticalLattice.realPoint x) ↔ P.Holds y
+CriticalLattice.affine_support_classification.{u_1} {d r : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {u : CriticalLattice.Point d → E} {F : CriticalLattice.Normals d r} (hd : 3 ≤ d) (hu : CriticalLattice.Harmonic u)
+  (hne : u ≠ 0) (hr : d - CriticalLattice.K d ≤ r) (hs : Function.Surjective ⇑F) (b : CriticalLattice.Euclid r)
+  (hc : ∀ (y : CriticalLattice.Point d), u y ≠ 0 → F (CriticalLattice.realPoint y) = b) :
+  r = d - CriticalLattice.K d ∧
+    (∃ P, ∀ (y : CriticalLattice.Point d), F (CriticalLattice.realPoint y) = b ↔ P.Holds y) ∧
+      CriticalLattice.SparseHarmonic u
+CriticalLattice.Translation.repeated_shift.{u_1, u_2, u_3} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] {I : Type u_2} {H : Type u_3} [AddCommGroup H] [LinearOrder H] [IsOrderedAddMonoid H]
+  {a : I → CriticalLattice.Point d} {c : I → ℝ} {s : Finset I} {u : CriticalLattice.Point d → E}
+  {φ : CriticalLattice.Point d →+ H} (S : Finset H) (hl : CriticalLattice.Translation.Layers φ u S) (hu : u ≠ 0)
+  (he : CriticalLattice.Translation.op a c s u = 0) (hc : ∀ i ∈ s, c i ≠ 0) (i : I) (hi : i ∈ s) :
+  ∃ j ∈ s, j ≠ i ∧ φ (a j) = φ (a i)
+CriticalLattice.Translation.mult_power.{u_1, u_2} {d n : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {I : Type u_2} {a : I → CriticalLattice.Point d} {c : I → ℝ} {s : Finset I} {u : CriticalLattice.Point d → E}
+  (h : (CriticalLattice.Translation.op a c s)^[n] u = 0) (L : CriticalLattice.Point d →+ ℝ) (b : ℝ) :
+  (CriticalLattice.Translation.op a c s)^[n + 1] (CriticalLattice.Translation.mult L b u) = 0
+CriticalLattice.parallel_inverse.{u_1} {d n r : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {u : CriticalLattice.Point d → E} (hd : 3 ≤ d) (F : CriticalLattice.Normals d r) (hs : Function.Surjective ⇑F)
+  (hr : d - CriticalLattice.K d ≤ r) (h : CriticalLattice.lap^[n] u = 0) (hu : u ≠ 0)
+  (S : Finset (CriticalLattice.Euclid r))
+  (hS : ∀ (x : CriticalLattice.Point d), u x ≠ 0 → F (CriticalLattice.realPoint x) ∈ S) :
+  r = d - CriticalLattice.K d ∧
+    ∀ (x : CriticalLattice.Point d),
+      ∃ P,
+        ∀ (y : CriticalLattice.Point d), F (CriticalLattice.realPoint y) = F (CriticalLattice.realPoint x) ↔ P.Holds y
+CriticalLattice.Carrier.good_through.{u_1} {d n : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {u : CriticalLattice.Point d → E} {x : CriticalLattice.Point d} (hd : 3 ≤ d) (s : Finset (CriticalLattice.Carrier d))
+  (hu : CriticalLattice.lap^[n] u = 0) (hx : u x ≠ 0)
+  (hc : ∀ (y : CriticalLattice.Point d), u y ≠ 0 → ∃ A ∈ s, A.Holds y) : ∃ A ∈ s, A.Good ∧ A.Holds x
+CriticalLattice.finite_affine_inverse.{u_1} {d n : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {u : CriticalLattice.Point d → E} (hd : 3 ≤ d) (s : Finset (CriticalLattice.Carrier d))
+  (hu : CriticalLattice.lap^[n] u = 0) (hc : ∀ (y : CriticalLattice.Point d), u y ≠ 0 → ∃ A ∈ s, A.Holds y) :
+  ∃ ps, ps.card ≤ s.card ∧ ∀ (y : CriticalLattice.Point d), u y ≠ 0 → CriticalLattice.Covered ps y
+CriticalLattice.sparse_of_affine_cover.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {u : CriticalLattice.Point d → E} (hd : 3 ≤ d) (s : Finset (CriticalLattice.Carrier d))
+  (hu : CriticalLattice.Harmonic u) (hc : ∀ (y : CriticalLattice.Point d), u y ≠ 0 → ∃ A ∈ s, A.Holds y) :
+  CriticalLattice.SparseHarmonic u
+CriticalLattice.subcritical_vanish.{u_1} {d n : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {u : CriticalLattice.Point d → E} (hd : 3 ≤ d) (s : Finset (CriticalLattice.Carrier d))
+  (hu : CriticalLattice.lap^[n] u = 0) (hc : ∀ (y : CriticalLattice.Point d), u y ≠ 0 → ∃ A ∈ s, A.Holds y)
+  (hsmall : ∀ A ∈ s, d - CriticalLattice.K d < A.rank) : u = 0
+CriticalLattice.lift_count_card {d : ℕ} (p : CriticalLattice.Point d → Prop) (R : ℕ) :
+  {y ∈ CriticalLattice.box (d + 1) R | p (CriticalLattice.drop y)}.card =
+    (2 * R + 1) * (Finset.filter p (CriticalLattice.box d R)).card
+CriticalLattice.harmonic_up_iff.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  (u : CriticalLattice.Point d → E) : CriticalLattice.Harmonic (CriticalLattice.up u) ↔ CriticalLattice.Harmonic u
+CriticalLattice.project_sparse.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E] (hd : 3 ≤ d)
+  (ho : Odd d) {u : CriticalLattice.Point d → E} (hu : CriticalLattice.Harmonic u)
+  (ps : Finset (CriticalLattice.Plane (d + 1)))
+  (hs : ∀ (y : CriticalLattice.Point (d + 1)), CriticalLattice.up u y ≠ 0 → CriticalLattice.Covered ps y) :
+  ∃ qs, qs.card ≤ ps.card ∧ ∀ (x : CriticalLattice.Point d), u x ≠ 0 → CriticalLattice.Covered qs x
+CriticalLattice.decompose_down.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E] (hd : 3 ≤ d)
+  (ho : Odd d) {u : CriticalLattice.Point d → E} {v w : CriticalLattice.Point (d + 1) → E}
+  (h : CriticalLattice.up u = w + v) (hw : CriticalLattice.Harmonic w) (hz : CriticalLattice.ZeroType w)
+  (hv : CriticalLattice.SparseHarmonic v) :
+  u = CriticalLattice.down w + CriticalLattice.down v ∧
+    CriticalLattice.Harmonic (CriticalLattice.down w) ∧
+      CriticalLattice.ZeroType (CriticalLattice.down w) ∧ CriticalLattice.SparseHarmonic (CriticalLattice.down v)
+CriticalLattice.fixed_reduce {d : ℕ} (hd : 3 ≤ d)
+  (h : CriticalLattice.RealFixedForward (CriticalLattice.EvenReduction d)) : CriticalLattice.RealFixedForward d
+CriticalLattice.moving_reduce {d : ℕ} (hd : 3 ≤ d)
+  (h : CriticalLattice.RealMovingForward (CriticalLattice.EvenReduction d)) : CriticalLattice.RealMovingForward d
+CriticalLattice.fixed_real {d : ℕ} (hd : 3 ≤ d) (h : CriticalLattice.RealFixedForward (CriticalLattice.EvenReduction d))
+  {u : CriticalLattice.Point d → ℝ} (hu : CriticalLattice.Harmonic u) (b : ℝ) :
+  CriticalLattice.SmallLowerSet u b ↔ ∃! c, b ≤ c ∧ CriticalLattice.Fixed u c
+CriticalLattice.fixed_real_abs {d : ℕ} (hd : 3 ≤ d)
+  (h : CriticalLattice.RealFixedForward (CriticalLattice.EvenReduction d)) {u : CriticalLattice.Point d → ℝ}
+  (hu : CriticalLattice.Harmonic u) (B : ℝ) :
+  CriticalLattice.SmallUpperNorm u B ↔ ∃! c, ‖c‖ ≤ B ∧ CriticalLattice.Fixed u c
+CriticalLattice.moving_real {d : ℕ} (hd : 3 ≤ d)
+  (h : CriticalLattice.RealMovingForward (CriticalLattice.EvenReduction d)) {u : CriticalLattice.Point d → ℝ}
+  (hu : CriticalLattice.Harmonic u) : CriticalLattice.SmallExponentialLower u ↔ ∃! w, CriticalLattice.Background u w
+CriticalLattice.moving_real_abs {d : ℕ} (hd : 3 ≤ d)
+  (h : CriticalLattice.RealMovingForward (CriticalLattice.EvenReduction d)) {u : CriticalLattice.Point d → ℝ}
+  (hu : CriticalLattice.Harmonic u) : CriticalLattice.SmallExponentialNorm u ↔ ∃! w, CriticalLattice.Background u w
+CriticalLattice.fixed_complex {d : ℕ} (hd : 3 ≤ d)
+  (h : CriticalLattice.RealFixedForward (CriticalLattice.EvenReduction d)) {u : CriticalLattice.Point d → ℂ}
+  (hu : CriticalLattice.Harmonic u) (B : ℝ) :
+  CriticalLattice.SmallUpperNorm u B ↔ ∃! c, ‖c‖ ≤ B ∧ CriticalLattice.Fixed u c
+CriticalLattice.moving_complex {d : ℕ} (hd : 3 ≤ d)
+  (h : CriticalLattice.RealMovingForward (CriticalLattice.EvenReduction d)) {u : CriticalLattice.Point d → ℂ}
+  (hu : CriticalLattice.Harmonic u) : CriticalLattice.SmallExponentialNorm u ↔ ∃! w, CriticalLattice.Background u w
+CriticalLattice.Example.sharp_support {d : ℕ} (hd : 3 ≤ d) :
+  ∃ u,
+    CriticalLattice.Harmonic u ∧
+      ∀ (R : ℕ), (CriticalLattice.Example.active u R).card = (2 * R + 1) ^ CriticalLattice.K d
+CriticalLattice.finite_to_global {d : ℕ} (A : Set (CriticalLattice.Point d)) (N : ℕ)
+  (h : ∀ (s : Finset (CriticalLattice.Point d)), ↑s ⊆ A → CriticalLattice.Coverable (↑s) N) :
+  CriticalLattice.Coverable A N
+CriticalLattice.heavy_count {d : ℕ} (ps : Finset (CriticalLattice.Plane d)) (sites : Finset (CriticalLattice.Point d))
+  (R A B : ℕ) (hr : 0 < R) (hs : sites.card ≤ B * R ^ CriticalLattice.K d)
+  (hh : ∀ P ∈ ps, R ^ CriticalLattice.K d ≤ A * (Finset.filter P.Holds sites).card) :
+  ps.card ≤ A * B * Fintype.card (CriticalLattice.Signature d)
+CriticalLattice.global_of_heavy {d : ℕ} (support : Set (CriticalLattice.Point d))
+  (sites : ℕ → Finset (CriticalLattice.Point d)) (A B C N : ℕ)
+  (hc : ∀ R ≥ N, (sites R).card ≤ C * R ^ CriticalLattice.K d)
+  (hh : ∀ x ∈ support, CriticalLattice.HeavyAt sites A B x) :
+  CriticalLattice.Coverable support
+    (A * C * Fintype.card (CriticalLattice.Signature d) * (2 * B + 1) ^ (d - CriticalLattice.K d))
+CriticalLattice.supported_of_heavy.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] {v : CriticalLattice.Point d → E}
+  (hc : CriticalLattice.SmallExponentialNorm v) {η : ℝ} (hη : 0 < η) (A B : ℕ)
+  (hh : ∀ (x : CriticalLattice.Point d), v x ≠ 0 → CriticalLattice.HeavyAt (CriticalLattice.largeSites v η) A B x) :
+  CriticalLattice.PlaneSupported v
+CriticalLattice.Moments.prune.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] (W : Matrix ι ι ℤ) (hW : W.det ≠ 0)
+  (b : ι → ℂ) {t B H : ℝ} (ht : 0 < t) (hb : 1 < B) (hh : 0 ≤ H) (hc : ↑(Fintype.card ι) * H ≤ t * B)
+  (hlarge : ∀ (i : ι), t ≤ ‖b i‖) (htest : ∀ (i j : ι), ‖∑ k, ↑(W k i) * b k * ↑(W k j)‖ ≤ H) :
+  2 * {i | t * B ^ 2 < ‖b i‖}.card ≤ Fintype.card ι
+CriticalLattice.half_threshold.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] {u w : CriticalLattice.Point d → E}
+  (hz : CriticalLattice.ZeroType w) (ε : ℝ) (hε : 0 < ε) :
+  ∃ N, ∀ R ≥ N, ∀ x ∈ CriticalLattice.box d R, Real.exp (ε * ↑R) < ‖(u - w) x‖ → Real.exp (ε / 2 * ↑R) < ‖u x‖
+CriticalLattice.SmallExponentialNorm.sub.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E]
+  {u w : CriticalLattice.Point d → E} (h : CriticalLattice.SmallExponentialNorm u) (hz : CriticalLattice.ZeroType w) :
+  CriticalLattice.SmallExponentialNorm (u - w)
+CriticalLattice.LittleTails.rigid.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E]
+  {u w : CriticalLattice.Point d → E} (h : CriticalLattice.LittleTails u) (hz : CriticalLattice.ZeroType w)
+  (ha : CriticalLattice.Amplified (u - w)) : u = w
+CriticalLattice.background_of_amplification.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {u w : CriticalLattice.Point d → E} (hu : CriticalLattice.Harmonic u) (hc : CriticalLattice.SmallExponentialNorm u)
+  (hw : CriticalLattice.Harmonic w) (hz : CriticalLattice.ZeroType w) (ha : CriticalLattice.Amplified (u - w)) :
+  CriticalLattice.Background u w
+CriticalLattice.fixed_from_local {d : ℕ} (hd : 3 ≤ d) (ht : CriticalLattice.LowerTails d)
+  (hl : CriticalLattice.FixedLocal d) : CriticalLattice.RealFixedForward d
+CriticalLattice.moving_from_local {d : ℕ} (ht : CriticalLattice.LowerTails d) (hl : CriticalLattice.MovingLocal d) :
+  CriticalLattice.RealMovingForward d
+CriticalLattice.Amplification.choose_ray.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  (hd : 3 ≤ d) {f : ℤ → E} (hf : CriticalLattice.Amplification.Recurrence d f) :
+  ∃ σ, (σ = 1 ∨ σ = -1) ∧ ∀ (n : ℕ), 2 ^ n * ‖f 0‖ ≤ ‖f (σ * ↑n)‖
+CriticalLattice.Amplification.grid_bound {d r : ℕ} (a : CriticalLattice.Point d)
+  (L : CriticalLattice.Point r →+ CriticalLattice.Point d) :
+  ∃ C,
+    0 < C ∧
+      ∀ (n : ℕ) (t : ℤ),
+        -↑n ≤ t →
+          t ≤ ↑n →
+            ∀ z ∈ CriticalLattice.box r n, CriticalLattice.Amplification.grid a L (t, z) ∈ CriticalLattice.box d (C * n)
+CriticalLattice.Amplification.Mode.local_boost.{u_1} {d r : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {F : CriticalLattice.Amplification.Frame d r} {u : CriticalLattice.Point d → E} (hd : 3 ≤ d)
+  (h : CriticalLattice.Amplification.Mode F u) (x : CriticalLattice.Point d) (n : ℕ) :
+  ∃ σ,
+    (σ = 1 ∨ σ = -1) ∧
+      ∀ p ∈ Finset.Icc (-↑n) ↑n ×ˢ CriticalLattice.box r n,
+        2 ^ n * ‖u x‖ ≤ ‖u (CriticalLattice.Amplification.embed F x σ n p)‖
+CriticalLattice.Amplification.Mode.amplified.{u_1} {d r : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {F : CriticalLattice.Amplification.Frame d r} {u : CriticalLattice.Point d → E} (hd : 3 ≤ d)
+  (h : CriticalLattice.Amplification.Mode F u) : CriticalLattice.Amplified u
+CriticalLattice.Amplification.Mode.cover.{u_1} {d r : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {F : CriticalLattice.Amplification.Frame d r} {u : CriticalLattice.Point d → E} (hd : 3 ≤ d)
+  (h : CriticalLattice.Amplification.Mode F u) (ht : CriticalLattice.SmallExponentialNorm u) :
+  CriticalLattice.PlaneSupported u
+CriticalLattice.Amplification.PositiveRelation.absolute.{u_1} {d : ℕ} {I : Type u_1} [Fintype I] [Nonempty I]
+  {u : CriticalLattice.Point d → ℝ} {a : I → CriticalLattice.Point d}
+  (ha : CriticalLattice.Amplification.PositiveRelation u a) (hl : CriticalLattice.SmallExponentialLower u) :
+  CriticalLattice.SmallExponentialNorm u
+CriticalLattice.Amplification.triple_period.{u_1} {d : ℕ} {E : Type u_1} [NormedAddCommGroup E]
+  {u : CriticalLattice.Point d → E} {a b : CriticalLattice.Point d}
+  (hp : ∀ (x : CriticalLattice.Point d), u (x + a) + u (x + b) + u x = 0)
+  (hm : ∀ (x : CriticalLattice.Point d), u (x - a) + u (x - b) + u x = 0) (x : CriticalLattice.Point d) :
+  u (x + (a + a + a)) = u x
+CriticalLattice.Amplification.FirstOrder.cover {d r : ℕ} {F : CriticalLattice.Amplification.Frame d r} (hd : 3 ≤ d)
+  {u : CriticalLattice.Point d → ℝ} (h : CriticalLattice.Amplification.FirstOrder F u)
+  (hu : CriticalLattice.SmallExponentialLower u) : CriticalLattice.PlaneSupported u
+CriticalLattice.Amplification.moving_iff {d r : ℕ} {F : CriticalLattice.Amplification.Frame d r} (hd : 3 ≤ d)
+  {u w : CriticalLattice.Point d → ℝ} (hu : CriticalLattice.Harmonic u) (hw : CriticalLattice.Harmonic w)
+  (hz : CriticalLattice.ZeroType w) (h : CriticalLattice.Amplification.FirstOrder F (u - w)) :
+  CriticalLattice.SmallExponentialLower u ↔ CriticalLattice.Background u w
+CriticalLattice.Amplification.moving_norm_iff.{u_1} {d r : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {F : CriticalLattice.Amplification.Frame d r} (hd : 3 ≤ d) {u w : CriticalLattice.Point d → E}
+  (hu : CriticalLattice.Harmonic u) (hw : CriticalLattice.Harmonic w) (hz : CriticalLattice.ZeroType w)
+  (h : CriticalLattice.Amplification.FirstOrder F (u - w)) :
+  CriticalLattice.SmallExponentialNorm u ↔ CriticalLattice.Background u w
+CriticalLattice.Amplification.fixed_iff {d r : ℕ} {F : CriticalLattice.Amplification.Frame d r} (hd : 3 ≤ d)
+  {u : CriticalLattice.Point d → ℝ} {c : ℝ} (hu : CriticalLattice.Harmonic u)
+  (h : CriticalLattice.Amplification.FirstOrder F (u - fun x => c)) (b : ℝ) :
+  CriticalLattice.SmallLowerSet u b ↔ b ≤ c ∧ CriticalLattice.Fixed u c
+CriticalLattice.Amplification.fixed_norm_iff.{u_1} {d r : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {F : CriticalLattice.Amplification.Frame d r} (hd : 3 ≤ d) {u : CriticalLattice.Point d → E} {c : E}
+  (hu : CriticalLattice.Harmonic u) (h : CriticalLattice.Amplification.FirstOrder F (u - fun x => c)) (B : ℝ) :
+  CriticalLattice.SmallUpperNorm u B ↔ ‖c‖ ≤ B ∧ CriticalLattice.Fixed u c
+CriticalLattice.Amplification.little_rigidity.{u_1} {d r : ℕ} {E : Type u_1} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {F : CriticalLattice.Amplification.Frame d r} (hd : 3 ≤ d) {u w : CriticalLattice.Point d → E}
+  (hz : CriticalLattice.ZeroType w) (h : CriticalLattice.Amplification.FirstOrder F (u - w))
+  (ht : CriticalLattice.LittleTails u) : u = w
+'CriticalLattice.K_lt' depends on axioms: [propext, Quot.sound]
+'CriticalLattice.Plane.box_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.covered_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.exists_hole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Harmonic.walk_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Harmonic.escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.uniform_holes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.sparse_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.decomposition_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.constant_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.count_meets_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.lower_one_sided_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.upper_norm_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.moving_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.moving_lower_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.local_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.affine_support_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Translation.repeated_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Translation.mult_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.parallel_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Carrier.good_through' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.finite_affine_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.sparse_of_affine_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.subcritical_vanish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.lift_count_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.harmonic_up_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.project_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.decompose_down' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.fixed_reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.moving_reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.fixed_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.fixed_real_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.moving_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.moving_real_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.fixed_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.moving_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Example.sharp_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.finite_to_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.heavy_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.global_of_heavy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.supported_of_heavy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Moments.prune' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.half_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.SmallExponentialNorm.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.LittleTails.rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.background_of_amplification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.fixed_from_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.moving_from_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Amplification.choose_ray' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Amplification.grid_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Amplification.Mode.local_boost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Amplification.Mode.amplified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Amplification.Mode.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Amplification.PositiveRelation.absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Amplification.triple_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Amplification.FirstOrder.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Amplification.moving_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Amplification.moving_norm_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Amplification.fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Amplification.fixed_norm_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalLattice.Amplification.little_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked axiom dependencies of all 561 logical declarations. Union = [Quot.sound, Classical.choice, propext]
