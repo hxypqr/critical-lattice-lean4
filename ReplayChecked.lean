@@ -25,7 +25,7 @@ def main : IO Unit := do
         throw (IO.userError s!"Unexpected declaration {key} (unsafe {decl.isUnsafe}, partial {decl.isPartial}, axiom {decl.isAxiom})")
       pending := pending.insert key decl
   if pending.isEmpty then throw (IO.userError "No project declarations")
-  let goal := `CriticalLattice.Moments.prune
+  let goal := `CriticalLattice.Filtering.critical_real
   unless pending.contains goal do throw (IO.userError s!"Missing {goal}")
   IO.println s!"Replaying {pending.size} logical declarations from {modules} modules, excluding {helpers} generated helpers."
   let base ← importModules #[{module := `Mathlib}] {} 0

@@ -152,6 +152,119 @@ import CriticalLattice
 #print axioms CriticalLattice.Amplification.fixed_norm_iff
 #print axioms CriticalLattice.Amplification.little_rigidity
 
+#print CriticalLattice.Filtering.X
+#print CriticalLattice.Filtering.Generator
+#print CriticalLattice.Filtering.Power
+#print CriticalLattice.Filtering.SmallType
+#print CriticalLattice.Filtering.Killed
+#print CriticalLattice.Filtering.UniformPower
+#print CriticalLattice.Filtering.Separated
+#print CriticalLattice.Filtering.bank
+#print CriticalLattice.Filtering.oneRound
+#print CriticalLattice.Filtering.AmplificationInput
+#print CriticalLattice.Filtering.WindowCount
+#print CriticalLattice.Filtering.InteriorHarmonic
+#print CriticalLattice.Filtering.PackingEstimate
+#print CriticalLattice.Filtering.PowerEstimate
+#print CriticalLattice.Filtering.Inputs
+#print CriticalLattice.External.Remez
+#print CriticalLattice.External.lap
+#print CriticalLattice.External.LargeScale
+#print CriticalLattice.External.DiscreteRemez
+#print CriticalLattice.External.extension
+#print CriticalLattice.External.SteinTomas
+#check CriticalLattice.Filtering.local_variance
+#print axioms CriticalLattice.Filtering.local_variance
+#check CriticalLattice.Filtering.gradient
+#print axioms CriticalLattice.Filtering.gradient
+#check CriticalLattice.Filtering.Generator.pointwise
+#print axioms CriticalLattice.Filtering.Generator.pointwise
+#check CriticalLattice.Filtering.Generator.avg_inverse
+#print axioms CriticalLattice.Filtering.Generator.avg_inverse
+#check CriticalLattice.Filtering.Generator.inverse_avg
+#print axioms CriticalLattice.Filtering.Generator.inverse_avg
+#check CriticalLattice.Filtering.Generator.zero_inverse
+#print axioms CriticalLattice.Filtering.Generator.zero_inverse
+#check CriticalLattice.Filtering.lower_set
+#print axioms CriticalLattice.Filtering.lower_set
+#check CriticalLattice.Filtering.injective_zero
+#print axioms CriticalLattice.Filtering.injective_zero
+#check CriticalLattice.Filtering.surjective_zero
+#print axioms CriticalLattice.Filtering.surjective_zero
+#check CriticalLattice.Filtering.fixed_order
+#print axioms CriticalLattice.Filtering.fixed_order
+#check CriticalLattice.Filtering.background
+#print axioms CriticalLattice.Filtering.background
+#check CriticalLattice.Filtering.fixed_background
+#print axioms CriticalLattice.Filtering.fixed_background
+#check CriticalLattice.Filtering.through_finite
+#print axioms CriticalLattice.Filtering.through_finite
+#check CriticalLattice.Filtering.fixed_box_bound
+#print axioms CriticalLattice.Filtering.fixed_box_bound
+#check CriticalLattice.Filtering.charge
+#print axioms CriticalLattice.Filtering.charge
+#check CriticalLattice.Filtering.small_type
+#print axioms CriticalLattice.Filtering.small_type
+#check CriticalLattice.Filtering.block_formula
+#print axioms CriticalLattice.Filtering.block_formula
+#check CriticalLattice.Filtering.moving
+#print axioms CriticalLattice.Filtering.moving
+#check CriticalLattice.Filtering.fixed
+#print axioms CriticalLattice.Filtering.fixed
+#check CriticalLattice.Filtering.both_forward
+#print axioms CriticalLattice.Filtering.both_forward
+#check CriticalLattice.Filtering.little_zero
+#print axioms CriticalLattice.Filtering.little_zero
+#check CriticalLattice.Filtering.little_absolute
+#print axioms CriticalLattice.Filtering.little_absolute
+#check CriticalLattice.Filtering.gaussian_of_windows
+#print axioms CriticalLattice.Filtering.gaussian_of_windows
+#check CriticalLattice.Filtering.forward_even
+#print axioms CriticalLattice.Filtering.forward_even
+#check CriticalLattice.Filtering.power_input
+#print axioms CriticalLattice.Filtering.power_input
+#check CriticalLattice.Filtering.packing_input
+#print axioms CriticalLattice.Filtering.packing_input
+#check CriticalLattice.Filtering.Inputs.forward
+#print axioms CriticalLattice.Filtering.Inputs.forward
+#check CriticalLattice.Filtering.reduction
+#print axioms CriticalLattice.Filtering.reduction
+#check CriticalLattice.Filtering.critical_real
+#print axioms CriticalLattice.Filtering.critical_real
+#check CriticalLattice.Filtering.critical_complex
+#print axioms CriticalLattice.Filtering.critical_complex
+#check CriticalLattice.Liouville.sphere_compact
+#print axioms CriticalLattice.Liouville.sphere_compact
+#check CriticalLattice.Liouville.extreme_constant
+#print axioms CriticalLattice.Liouville.extreme_constant
+#check CriticalLattice.Liouville.nonnegative_constant
+#print axioms CriticalLattice.Liouville.nonnegative_constant
+#check CriticalLattice.Liouville.bounded_below_constant
+#print axioms CriticalLattice.Liouville.bounded_below_constant
+#check CriticalLattice.External.lap_zero_iff
+#print axioms CriticalLattice.External.lap_zero_iff
+#check CriticalLattice.External.exponents
+#print axioms CriticalLattice.External.exponents
+
+#print CriticalLattice.Filtering.AbsoluteInputs
+#print CriticalLattice.Filtering.WindowEstimates
+#check CriticalLattice.Filtering.AbsoluteInputs.decompose
+#print axioms CriticalLattice.Filtering.AbsoluteInputs.decompose
+#check CriticalLattice.Filtering.moving_abs_real
+#print axioms CriticalLattice.Filtering.moving_abs_real
+#check CriticalLattice.Filtering.moving_abs_complex
+#print axioms CriticalLattice.Filtering.moving_abs_complex
+#check CriticalLattice.Filtering.AbsoluteInputs.fixed
+#print axioms CriticalLattice.Filtering.AbsoluteInputs.fixed
+#check CriticalLattice.Filtering.fixed_abs_real
+#print axioms CriticalLattice.Filtering.fixed_abs_real
+#check CriticalLattice.Filtering.fixed_abs_complex
+#print axioms CriticalLattice.Filtering.fixed_abs_complex
+#check CriticalLattice.Filtering.integrated_overlap
+#print axioms CriticalLattice.Filtering.integrated_overlap
+#check CriticalLattice.Filtering.windows_of_estimates
+#print axioms CriticalLattice.Filtering.windows_of_estimates
+
 /- Inspect every logical declaration, including private and generated lemmas. -/
 set_option maxHeartbeats 0 in
 run_cmd do

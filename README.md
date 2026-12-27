@@ -45,16 +45,33 @@ These hypotheses give no support restriction. The triple equations imply periodi
 
 Independently, [Positive](CriticalLattice/Positive.lean) deduces sparse moving absolute tails from sparse moving lower tails for every real function annihilated by a nonempty finite sum of translations, including repeated shifts. Each pair or triple supplies such a relation. Combining the two arguments proves `FirstOrder.cover` for d ≥ 3. In namespace `Amplification`, `fixed_iff`, `fixed_norm_iff`, `moving_iff`, and `moving_norm_iff` prove both directions for harmonic functions whose difference from a supplied constant or zero-type harmonic background satisfies the displayed equations. `little_rigidity` gives equality with the background under little-o moving norm counts in this setting.
 
-Finding the background and reducing a general harmonic function to appropriate translation equations remain open in this project. This argument does not treat higher powers, the two-free-axis case, or combinations of different directions.
+## Filtering and the background
+
+The §10 construction now has a proof in the namespace `CriticalLattice.Filtering`. This construction starts from the precise local estimates described below.
+
+1. [Variance](CriticalLattice/Variance.lean) proves a gradient inequality by induction using the mean-value identity and subharmonicity of the squared first difference. If |u| ≤ M on the radius-n box about x and z is a unit step, then 2d u(x)² + n |u(x+z)−u(x)|² ≤ 2d M².
+2. For a positive average A of unit and holding steps, take n = 32d. The previous bound on an enlarged cube shows that I−A reduces the prefactor in the growth bound C exp(aR) by at least a factor of two whenever 0 < a ≤ log(2)/(32d). [Average](CriticalLattice/Average.lean) and [Inverse](CriticalLattice/Inverse.lean) prove convergence of the pointwise geometric series and both inverse identities on harmonic functions. This proof avoids the lazy walk asymptotics.
+3. [Product](CriticalLattice/Product.lean) proves that finite products commute, preserve harmonicity and zero type, and are invertible at zero type. The one-sided count passes to averages by a finite union over the shifts. [Bank](CriticalLattice/Bank.lean) uses all signed block presentations with levels set to zero and explicitly normalizes their positive generators.
+4. [FiniteTest](CriticalLattice/FiniteTest.lean) fixes a single box radius *after* invoking the local annihilation estimate. A filter functional vanishing on the kernel of restriction to the good sites factors through the finite-dimensional range of restriction. The operator norm, maximized over finitely many exceptional sets, controls the loss in passing from zeros to small values. This constant may depend on the radius and filter. The growth bound absorbs it, so there is no need for a determinant estimate at growing radii.
+5. [Charge](CriticalLattice/Charge.lean) uses separation to charge disjoint boxes to exceptional sites and obtains a filter order for each rate. [FixedOrder](CriticalLattice/FixedOrder.lean) then proves that **one order works at every rate**, constructs a harmonic zero-type background, and proves annihilation of the residual by every product of that order. For the fixed-level problem it derives a common constant from the corresponding zero-type rigidity principle.
+
+The nonnegative Liouville theorem in [PositiveLiouville](CriticalLattice/PositiveLiouville.lean) has a complete proof using compactness of normalized positive harmonic functions, their extreme points and Krein–Milman. [Window](CriticalLattice/Window.lean) proves the last integration and Cauchy–Schwarz step for the Gaussian windows. [Gaussian](CriticalLattice/Gaussian.lean) then proves the contradiction between (greg) and zero exponential type in the even-dimensional application.
 
 ## Remaining forward problem
 
-The implication from a **count alone** to a cover or to a background has not been proved. An arbitrary finite affine cover, even without prescribed directions, is a substantial extra input. The project has no new axioms. Explicit hypotheses on intermediate estimates still need proofs.
+The implications from the original counting assumptions alone remain open. The table lists all **internal estimates** assumed by the indicated entry points. The local estimates are required only in `EvenReduction d`, which is d for even d and d+1 otherwise.
 
-* [Heavy](CriticalLattice/Heavy.lean) and [FiniteCover](CriticalLattice/FiniteCover.lean) formalize the passage from an eventual per-site lower bound on the number of large values on a nearby plane to a global bounded cover. A dimension-dependent bound on incidence counts replaces the subsequence argument. The local lower bound is proved for the special modes above. The general bound is still needed.
-* [Finish](CriticalLattice/Finish.lean) separates three remaining estimates. `LowerTails` turns one-sided sparse moving thresholds into sparse absolute thresholds. `FixedLocal` selects a constant and proves local amplification for the residual. `MovingLocal` selects a harmonic zero-type background and proves local amplification for the residual. These are sufficient hypotheses for the general case. The first-order results above discharge the amplification and tail conversions for the stated class. The moment recovery, quantitative propagation and packing, uniform annihilators, filtering, and the Gaussian argument of the paper are not all formalized.
-* [Descent](CriticalLattice/Descent.lean) proves descent from one extra dimension. A vertical lattice line covered by finitely many planes meets one of them twice. Its equation is therefore independent of the extra coordinate. Projecting the surviving equations gives arbitrary affine carriers, and the finite-affine theorem removes the projected triple obstruction. [Reduction](CriticalLattice/Reduction.lean) and [Complex](CriticalLattice/Complex.lean) prove the conditional iff statements with uniqueness once the real one-sided forward implication in the corresponding even dimension is supplied.
-* The full uniform count of planes in terms of d and the original counting constant, and the full little-o rigidity statement, are also open here. `LittleTails.rigid` treats the latter after small moving tails and local amplification have been established.
+| Lean entry point in `Filtering` | Explicit hypotheses beyond dimension and harmonicity |
+| --- | --- |
+| [moving_abs_real, moving_abs_complex](CriticalLattice/Absolute.lean) | `AbsoluteInputs` comprising §6 `PackingEstimate`, §6 `PowerEstimate` and §7 `AmplificationInput` |
+| [fixed_abs_real, fixed_abs_complex](CriticalLattice/Absolute.lean) | The same three and the §9 estimate `WindowCount` |
+| [critical_real, critical_complex](CriticalLattice/Local.lean) | `Inputs` comprising those four and the §8 transfer `LowerTails`. The individual absolute-value theorems above give the sharper dependencies. |
+
+* [Heavy](CriticalLattice/Heavy.lean) and [FiniteCover](CriticalLattice/FiniteCover.lean) prove global covering from local amplification. The general amplification estimate for harmonic residuals killed by the signed block products remains open. The first-order results above cover one special class.
+* [Descent](CriticalLattice/Descent.lean) projects admissible carriers from one extra dimension. A vertical line covered by finitely many planes meets one twice, so that plane is independent of the extra coordinate. The finite-affine theorem handles the projected triple obstruction.
+* [Little](CriticalLattice/Little.lean) derives zero type from little-o moving norm counts and separation alone. Little-o fixed absolute counts give constancy assuming separation and zero-type rigidity. The full one-sided little-o transfer and the uniform count of planes in terms of d and the original counting constant remain open.
+
+See [External.md](External.md) for the checked source statements, their Lean representations, and the distinction between those references and the five internal estimates.
 
 ## Reproduction
 
@@ -64,9 +81,7 @@ Lean and mathlib are pinned in the project. Run the following commands from this
 lake exe cache get
 lake build
 lake env lean Audit.lean
+lake env lean --run ReplayChecked.lean
 ```
 
-[Audit.lean](Audit.lean) prints definitions, checks the key statements and reports their transitive axiom sets. Inspect the hypotheses of each theorem separately from its axiom set. The original development used a local path override for a cached mathlib checkout at the pinned revision. The portable manifest does not require that override.
-
-
-The captured results are in [Verification.txt](Verification.txt). Run `lake env lean --run ReplayChecked.lean` to replay all logical declarations in a fresh mathlib environment.
+[Audit.lean](Audit.lean) prints definitions, checks the key statements and reports their transitive axiom sets. [ReplayChecked.lean](ReplayChecked.lean) replays the logical declarations against a fresh mathlib environment. Executable recursion helpers are listed separately. [Verification.txt](Verification.txt) contains the local results. Inspect the hypotheses of each theorem separately from its axiom set. The original development used a local path override for a cached mathlib checkout at the pinned revision. The portable manifest does not require that override.
