@@ -5,15 +5,15 @@ Theorem hypotheses are visible in the statements below.
 There are still unproved internal estimates. See README.md and External.md.
 
 lake --packages=.lake/local.json build
-✔ [8686/8699] Built CriticalLattice.Average (12s)
-Build completed successfully (8699 jobs).
+✔ [8729/8730] Built CriticalLattice (12s)
+Build completed successfully (8730 jobs).
 
 lake --packages=.lake/local.json env lean --run ReplayChecked.lean
 Generated recursion helper CriticalLattice.Filtering.Generator.iter._unsafe_rec
 Generated recursion helper CriticalLattice.Filtering.applyWord._unsafe_rec
 Generated recursion helper CriticalLattice.Filtering.Power._unsafe_rec
 Generated recursion helper CriticalLattice.Filtering.oneRound._unsafe_rec
-Replaying 846 logical declarations from 44 modules, excluding 4 generated helpers.
+Replaying 1454 logical declarations from 75 modules, excluding 4 generated helpers.
 Kernel replay into mathlib succeeded, including CriticalLattice.Filtering.critical_real.
 
 lake --packages=.lake/local.json env lean Audit.lean
@@ -905,4 +905,309 @@ CriticalLattice.Filtering.integrated_overlap {α ι : Type} [MeasurableSpace α]
 CriticalLattice.Filtering.windows_of_estimates {d : ℕ} (h : CriticalLattice.Filtering.WindowEstimates d) :
   CriticalLattice.Filtering.WindowCount d
 'CriticalLattice.Filtering.windows_of_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
-Checked axiom dependencies of all 846 logical declarations. Union = [Quot.sound, Classical.choice, propext]
+def CriticalLattice.Filtering.Layer.Peeled : {d : ℕ} →
+  List (CriticalLattice.Filtering.Direction d) → (CriticalLattice.Point d → ℝ) → Prop :=
+fun {d} L u =>
+  ∀ (J M : List (CriticalLattice.Filtering.Direction d)) (P : CriticalLattice.Filtering.Direction d),
+    L = J ++ P :: M →
+      ∀ (i : Fin (d - CriticalLattice.K d)) (s : Bool),
+        CriticalLattice.Filtering.Layer.Located (J ++ M) ((CriticalLattice.Filtering.blockGenerator P i s).avg u)
+def CriticalLattice.Filtering.Layer.Transverse : {d : ℕ} →
+  List (CriticalLattice.Filtering.Direction d) → (CriticalLattice.Point d → ℝ) → Prop :=
+fun {d} L u =>
+  ∀ P ∈ L, ∃ i s, ¬CriticalLattice.Filtering.Layer.Located [P] ((CriticalLattice.Filtering.blockGenerator P i s).avg u)
+def CriticalLattice.Filtering.Layer.MixedStep : ℕ → Prop :=
+fun d =>
+  ∀ (L : List (CriticalLattice.Filtering.Direction d)) (u : CriticalLattice.Point d → ℝ),
+    CriticalLattice.Harmonic u →
+      CriticalLattice.SmallExponentialNorm u →
+        CriticalLattice.Filtering.Layer.Round L u →
+          CriticalLattice.Filtering.Layer.Peeled L u →
+            CriticalLattice.Filtering.Layer.Transverse L u →
+              (∃ P ∈ L, ∃ Q ∈ L, P ≠ Q) → CriticalLattice.Filtering.Layer.Located L u
+structure CriticalLattice.Filtering.Layer.Core (d : ℕ) : Prop
+number of parameters: 1
+fields:
+  CriticalLattice.Filtering.Layer.Core.separation : CriticalLattice.Filtering.Separated d
+  CriticalLattice.Filtering.Layer.Core.power : CriticalLattice.Filtering.UniformPower (CriticalLattice.Filtering.bank d)
+  CriticalLattice.Filtering.Layer.Core.mixed : CriticalLattice.Filtering.Layer.MixedStep d
+constructor:
+  CriticalLattice.Filtering.Layer.Core.mk {d : ℕ} (separation : CriticalLattice.Filtering.Separated d)
+    (power : CriticalLattice.Filtering.UniformPower (CriticalLattice.Filtering.bank d))
+    (mixed : CriticalLattice.Filtering.Layer.MixedStep d) : CriticalLattice.Filtering.Layer.Core d
+structure CriticalLattice.Filtering.Layer.Remaining (d : ℕ) : Prop
+number of parameters: 1
+parents:
+  CriticalLattice.Filtering.Layer.Remaining.toCore : CriticalLattice.Filtering.Layer.Core d
+fields:
+  CriticalLattice.Filtering.Layer.Core.separation : CriticalLattice.Filtering.Separated d
+  CriticalLattice.Filtering.Layer.Core.power : CriticalLattice.Filtering.UniformPower (CriticalLattice.Filtering.bank d)
+  CriticalLattice.Filtering.Layer.Core.mixed : CriticalLattice.Filtering.Layer.MixedStep d
+  CriticalLattice.Filtering.Layer.Remaining.approximation : CriticalLattice.Tails.Approximation d
+  CriticalLattice.Filtering.Layer.Remaining.remez : CriticalLattice.External.DiscreteRemez d
+  CriticalLattice.Filtering.Layer.Remaining.localWindows : CriticalLattice.Filtering.Window.LocalInput d
+constructor:
+  CriticalLattice.Filtering.Layer.Remaining.mk {d : ℕ} (toCore : CriticalLattice.Filtering.Layer.Core d)
+    (approximation : CriticalLattice.Tails.Approximation d) (remez : CriticalLattice.External.DiscreteRemez d)
+    (localWindows : CriticalLattice.Filtering.Window.LocalInput d) : CriticalLattice.Filtering.Layer.Remaining d
+field notation resolution order:
+  CriticalLattice.Filtering.Layer.Remaining, CriticalLattice.Filtering.Layer.Core
+def CriticalLattice.Tails.Approximation : ℕ → Prop :=
+fun d =>
+  ∃ C,
+    1 ≤ C ∧
+      ∃ L,
+        1 ≤ L ∧
+          ∀ K ≥ L,
+            ∃ N,
+              ∀ R ≥ N,
+                ∀ (m r : ℕ),
+                  1 ≤ r →
+                    r ≤ m →
+                      L * m ≤ R →
+                        ∀ (u : CriticalLattice.Point d → ℝ),
+                          CriticalLattice.lap^[r] u = 0 →
+                            ∀ (M : ℝ),
+                              0 ≤ M →
+                                (∀ x ∈ CriticalLattice.box d (2 * R), |u x| ≤ M) →
+                                  ∃ P,
+                                    MvPolynomial.totalDegree P ≤ m ∧
+                                      ∀ x ∈ CriticalLattice.box d (R / K),
+                                        |u x - CriticalLattice.External.eval P x| ≤
+                                          (C / ↑K) ^ m * C ^ r * ↑R ^ (d + 1) * M
+def CriticalLattice.Filtering.Window.LocalInput : ℕ → Prop :=
+fun d =>
+  ∀ (u : CriticalLattice.Point d → ℝ),
+    CriticalLattice.Harmonic u →
+      CriticalLattice.ZeroType u →
+        CriticalLattice.SmallLowerSet u 0 →
+          (∃ x, u x < 0) →
+            (∃ x, u x ≠ u 0) →
+              ∀ (γ : ℝ),
+                0 < γ →
+                  γ < 1 →
+                    ∀ (J : ℕ),
+                      2 ≤ J →
+                        256 * ↑d ≤ γ * ↑J →
+                          ∃ c A q D,
+                            0 < c ∧
+                              0 < A ∧
+                                0 < q ∧
+                                  q < 1 ∧
+                                    0 < D ∧
+                                      ∃ N,
+                                        ∀ r ≥ N,
+                                          CriticalLattice.Filtering.Window.RegularScale u γ D r →
+                                            CriticalLattice.Filtering.Window.Concentration u γ r J →
+                                              ∃ G,
+                                                MeasurableSet G ∧
+                                                  MeasureTheory.IsFiniteMeasure (MeasureTheory.volume.restrict G) ∧
+                                                    c * ↑(2 * r) ^ d ≤ (MeasureTheory.volume.restrict G).real Set.univ ∧
+                                                      (MeasureTheory.volume.restrict G).real Set.univ ≤
+                                                          A * ↑(2 * r) ^ d ∧
+                                                        Nonempty
+                                                          (CriticalLattice.Filtering.Window.Frame
+                                                            (MeasureTheory.volume.restrict G) G
+                                                            (CriticalLattice.Filtering.negatives u (2 * r)) c A q
+                                                            (CriticalLattice.Filtering.Window.height u (2 * r) ^
+                                                              (d - CriticalLattice.K d))
+                                                            (d - 2))
+CriticalLattice.Filtering.Generator.double {d : ℕ} {u : CriticalLattice.Point d → ℝ}
+  (g : CriticalLattice.Filtering.Generator d) (hd : 0 < d) (hu : CriticalLattice.Harmonic u) (hk : g.avg u = 0)
+  (x : CriticalLattice.Point d) (hx : u x ≠ 0) : ∃ y ∈ CriticalLattice.box d (32 * d), 2 * |u x| < |u (x + y)|
+'CriticalLattice.Filtering.Generator.double' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Generator.grow {d : ℕ} {u : CriticalLattice.Point d → ℝ}
+  (g : CriticalLattice.Filtering.Generator d) (hd : 0 < d) (hu : CriticalLattice.Harmonic u) (hk : g.avg u = 0)
+  (x : CriticalLattice.Point d) (hx : u x ≠ 0) (n : ℕ) :
+  ∃ y ∈ CriticalLattice.box d (32 * d * n), 2 ^ n * |u x| ≤ |u (x + y)|
+'CriticalLattice.Filtering.Generator.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.kernel_mass {d : ℕ} (hd : 0 < d) (hs : CriticalLattice.Filtering.Separated d) :
+  ∃ η,
+    0 < η ∧
+      ∃ A,
+        ∀ (g : CriticalLattice.Filtering.Generator d) (v : CriticalLattice.Point d → ℝ),
+          CriticalLattice.Harmonic v →
+            g.avg v = 0 →
+              (∃ x, v x ≠ 0) → ∃ L, ∀ R ≥ L, R ^ CriticalLattice.K d ≤ A * (CriticalLattice.largeSites v η R).card
+'CriticalLattice.Filtering.kernel_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Layer.uniform {d : ℕ} (hd : 3 ≤ d) (hs : CriticalLattice.Filtering.Separated d) (n : ℕ) :
+  ∃ η,
+    0 < η ∧
+      ∃ A,
+        ∀ (P : CriticalLattice.Filtering.Direction d) (v : CriticalLattice.Point d → ℝ),
+          CriticalLattice.Harmonic v →
+            CriticalLattice.Filtering.Killed (CriticalLattice.Filtering.oneRound [P]) n v →
+              CriticalLattice.Filtering.Layer.Thick P v η A (2 * n)
+'CriticalLattice.Filtering.Layer.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Layer.amplification {d : ℕ} {u : CriticalLattice.Point d → ℝ}
+  {P : CriticalLattice.Filtering.Direction d} (hd : 3 ≤ d) (hs : CriticalLattice.Filtering.Separated d) (n : ℕ)
+  (hu : CriticalLattice.Harmonic u)
+  (hk : CriticalLattice.Filtering.Killed (CriticalLattice.Filtering.oneRound [P]) n u) : CriticalLattice.Amplified u
+'CriticalLattice.Filtering.Layer.amplification' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Layer.support {d : ℕ} {u : CriticalLattice.Point d → ℝ}
+  {P : CriticalLattice.Filtering.Direction d} (hd : 3 ≤ d) (hs : CriticalLattice.Filtering.Separated d) (n : ℕ)
+  (hu : CriticalLattice.Harmonic u) (hk : CriticalLattice.Filtering.Killed (CriticalLattice.Filtering.oneRound [P]) n u)
+  (ht : CriticalLattice.SmallExponentialNorm u) : CriticalLattice.PlaneSupported u
+'CriticalLattice.Filtering.Layer.support' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Layer.light_finite {d : ℕ} {u : CriticalLattice.Point d → ℝ} {η : ℝ}
+  (P : CriticalLattice.Filtering.Direction d) (he : 0 < η) (A n : ℕ) (hc : CriticalLattice.SmallExponentialNorm u) :
+  {a | ¬CriticalLattice.Filtering.Layer.Light P u η A n a}.Finite
+'CriticalLattice.Filtering.Layer.light_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Layer.average_tail {d : ℕ} {u : CriticalLattice.Point d → ℝ}
+  (g : CriticalLattice.Filtering.Generator d) (h : CriticalLattice.SmallExponentialNorm u) :
+  CriticalLattice.SmallExponentialNorm (g.avg u)
+'CriticalLattice.Filtering.Layer.average_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Layer.lift_parallel {d : ℕ} {u : CriticalLattice.Point d → ℝ}
+  {P : CriticalLattice.Filtering.Direction d} {L : List (CriticalLattice.Filtering.Direction d)} (hd : 3 ≤ d)
+  (hs : CriticalLattice.Filtering.Separated d) (hP : P ∈ L) (hu : CriticalLattice.Harmonic u)
+  (ht : CriticalLattice.SmallExponentialNorm u)
+  (h :
+    ∀ (i : Fin (d - CriticalLattice.K d)) (s : Bool),
+      CriticalLattice.Filtering.Layer.Located [P] ((CriticalLattice.Filtering.blockGenerator P i s).avg u)) :
+  CriticalLattice.Filtering.Layer.Located L u
+'CriticalLattice.Filtering.Layer.lift_parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Layer.mixed_cover {d : ℕ} {u : CriticalLattice.Point d → ℝ}
+  {L : List (CriticalLattice.Filtering.Direction d)} (hd : 3 ≤ d) (hs : CriticalLattice.Filtering.Separated d)
+  (hm : CriticalLattice.Filtering.Layer.MixedStep d) (hu : CriticalLattice.Harmonic u)
+  (ht : CriticalLattice.SmallExponentialNorm u) (hr : CriticalLattice.Filtering.Layer.Round L u) :
+  CriticalLattice.Filtering.Layer.Located L u
+'CriticalLattice.Filtering.Layer.mixed_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Layer.residual {d : ℕ} {u : CriticalLattice.Point d → ℝ} {n : ℕ} (hd : 3 ≤ d)
+  (hs : CriticalLattice.Filtering.Separated d) (hm : CriticalLattice.Filtering.Layer.MixedStep d)
+  (hu : CriticalLattice.Harmonic u) (ht : CriticalLattice.SmallExponentialNorm u)
+  (hk : CriticalLattice.Filtering.Killed (CriticalLattice.Filtering.bank d) n u) : CriticalLattice.PlaneSupported u
+'CriticalLattice.Filtering.Layer.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Layer.Core.decompose {d : ℕ} {u : CriticalLattice.Point d → ℝ}
+  (h : CriticalLattice.Filtering.Layer.Core d) (hd : 3 ≤ d) (hu : CriticalLattice.Harmonic u)
+  (hc : CriticalLattice.SmallExponentialNorm u) : ∃ w, CriticalLattice.Background u w
+'CriticalLattice.Filtering.Layer.Core.decompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Layer.Core.constant {d : ℕ} {u : CriticalLattice.Point d → ℝ}
+  (h : CriticalLattice.Filtering.Layer.Core d) (hd : 3 ≤ d) (hg : CriticalLattice.Filtering.Gaussian d)
+  (hu : CriticalLattice.Harmonic u) (hc : CriticalLattice.SmallExponentialNorm u) {b : ℝ}
+  (hb : CriticalLattice.SmallLowerSet u b) : ∃ c, CriticalLattice.Fixed u c
+'CriticalLattice.Filtering.Layer.Core.constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Layer.Core.forward {d : ℕ} (h : CriticalLattice.Filtering.Layer.Core d) (hd : 3 ≤ d)
+  (ht : CriticalLattice.LowerTails d) (hg : CriticalLattice.Filtering.Gaussian d) :
+  CriticalLattice.RealFixedForward d ∧ CriticalLattice.RealMovingForward d
+'CriticalLattice.Filtering.Layer.Core.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Layer.critical_real {d : ℕ} (hd : 3 ≤ d)
+  (h : CriticalLattice.Filtering.Layer.Remaining (CriticalLattice.EvenReduction d)) {u : CriticalLattice.Point d → ℝ}
+  (hu : CriticalLattice.Harmonic u) (b : ℝ) :
+  (CriticalLattice.SmallLowerSet u b ↔ ∃! c, b ≤ c ∧ CriticalLattice.Fixed u c) ∧
+    (CriticalLattice.SmallExponentialLower u ↔ ∃! w, CriticalLattice.Background u w)
+'CriticalLattice.Filtering.Layer.critical_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Layer.critical_complex {d : ℕ} (hd : 3 ≤ d)
+  (h : CriticalLattice.Filtering.Layer.Remaining (CriticalLattice.EvenReduction d)) {u : CriticalLattice.Point d → ℂ}
+  (hu : CriticalLattice.Harmonic u) (B : ℝ) :
+  (CriticalLattice.SmallUpperNorm u B ↔ ∃! c, ‖c‖ ≤ B ∧ CriticalLattice.Fixed u c) ∧
+    (CriticalLattice.SmallExponentialNorm u ↔ ∃! w, CriticalLattice.Background u w)
+'CriticalLattice.Filtering.Layer.critical_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Tails.transfer {d : ℕ} (hs : CriticalLattice.Tails.Spread d) (ε : ℝ) (hε : 0 < ε) :
+  ∃ L P,
+    2 ≤ L ∧
+      ∀ (u : CriticalLattice.Point d → ℝ),
+        CriticalLattice.Harmonic u →
+          CriticalLattice.Tails.Thin u d →
+            ∃ N,
+              ∀ S ≥ N,
+                (CriticalLattice.Tails.Above u S (Real.exp (ε * ↑S))).card ≤
+                  P * (CriticalLattice.Tails.Below u (L * S) (Real.exp (ε / 4 * ↑S))).card
+'CriticalLattice.Tails.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Tails.walk_point {d n R B : ℕ} {u : CriticalLattice.Point d → ℝ} {v : Fin d → ℝ}
+  {z : CriticalLattice.Point d} (hu : ∀ (x : CriticalLattice.Point d), 0 ≤ u x) (hz : z ∈ CriticalLattice.box d R)
+  (hn : 0 < n) (hnb : 2 * n ≤ B ^ 2) (hb : B ≤ R) {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1)
+  (hv : ∀ (i : Fin d), |CriticalLattice.Tails.den d / 2 * v i| ≤ a) (he : ∀ (i : Fin d), ↑n * v i = ↑(z i)) :
+  u z ≤
+    2 * Real.exp (2 * (↑d * (a * ↑R))) * CriticalLattice.Tails.den d ^ (d * B) *
+      CriticalLattice.Tails.avg^[n + d * B] u 0
+'CriticalLattice.Tails.walk_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Tails.propagate {ε : ℝ} (hε : 0 < ε) (d : ℕ) :
+  ∃ L h N,
+    5 ≤ L ∧
+      ∀ R ≥ N,
+        ∀ (r : ℕ) (u : CriticalLattice.Point d → ℝ),
+          CriticalLattice.lap^[r] u = 0 →
+            (∀ x ∈ CriticalLattice.box d (L * R), 0 ≤ u x) →
+              ∀ (H : ℝ),
+                0 ≤ H →
+                  ∀ y ∈ CriticalLattice.box d (2 * R),
+                    (∀ x ∈ CriticalLattice.box d (h * r), |u (x + y)| ≤ H) →
+                      ∀ z ∈ CriticalLattice.box d (4 * R), u z ≤ Real.exp (ε * ↑R) * H
+'CriticalLattice.Tails.propagate' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Tails.weak_of_approx {d : ℕ} (ha : CriticalLattice.Tails.LocalApprox d)
+  (hp : CriticalLattice.External.DiscreteRemez d) : CriticalLattice.Tails.WeakRemez d
+'CriticalLattice.Tails.weak_of_approx' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Tails.lower_of_approximation {d : ℕ} (hd : 3 ≤ d) (h : CriticalLattice.Tails.Approximation d)
+  (hp : CriticalLattice.External.DiscreteRemez d) : CriticalLattice.LowerTails d
+'CriticalLattice.Tails.lower_of_approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Tails.little_zero {d : ℕ} {u : CriticalLattice.Point d → ℝ} (hd : 3 ≤ d)
+  (h : CriticalLattice.Tails.SubsetControl d) (hsep : CriticalLattice.Filtering.Separated d)
+  (hu : CriticalLattice.Harmonic u) (hlo : CriticalLattice.Tails.Thin u (CriticalLattice.K d)) :
+  CriticalLattice.ZeroType u
+'CriticalLattice.Tails.little_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Window.power_growth {d : ℕ} (hd : 3 ≤ d) {u : CriticalLattice.Point d → ℝ}
+  (hu : CriticalLattice.Harmonic u) (hc : CriticalLattice.SmallLowerSet u 0) (hn : ∃ x, u x < 0) (hf : ∃ x, u x ≠ u 0) :
+  ∃ C, 0 < C ∧ ∃ N, ∀ R ≥ N, ↑R ^ (d - CriticalLattice.K d) ≤ C * CriticalLattice.Filtering.Window.height u R ^ (d - 1)
+'CriticalLattice.Filtering.Window.power_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Window.slow_liouville {d : ℕ} {u : CriticalLattice.Point d → ℝ} (hd : 3 ≤ d)
+  (hu : CriticalLattice.Harmonic u) {b : ℝ} (hc : CriticalLattice.SmallLowerSet u b)
+  (hs :
+    ∀ (C : ℝ),
+      0 < C →
+        ∀ (N : ℕ),
+          ∃ R ≥ N, C * (1 + CriticalLattice.Filtering.Window.height u R) ^ (d - 1) < ↑R ^ (d - CriticalLattice.K d)) :
+  u = fun x => u 0
+'CriticalLattice.Filtering.Window.slow_liouville' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Window.regular_scale {d : ℕ} {u : CriticalLattice.Point d → ℝ} (hd : 3 ≤ d)
+  (hu : CriticalLattice.Harmonic u) (hz : CriticalLattice.ZeroType u) (hc : CriticalLattice.SmallLowerSet u 0)
+  (hn : ∃ x, u x < 0) (hf : ∃ x, u x ≠ u 0) :
+  ∃ γ, 0 < γ ∧ γ < 1 ∧ ∀ (D : ℝ), 0 < D → ∀ (N : ℕ), ∃ r ≥ N, CriticalLattice.Filtering.Window.RegularScale u γ D r
+'CriticalLattice.Filtering.Window.regular_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Window.Frame.square {α ι : Type} [MeasurableSpace α] {μ : MeasureTheory.Measure α}
+  {S : Finset ι} {G : Set α} {c A q W : ℝ} {k : ℕ} (F : CriticalLattice.Filtering.Window.Frame μ G S c A q W k)
+  [MeasureTheory.IsFiniteMeasure μ] (hG : ∀ᵐ (a : α) ∂μ, a ∈ G) (hA : 0 < A) (hq : 0 < q) (hq' : q < 1) (hW : 0 ≤ W) :
+  ∫ (a : α), ∫ (b : α), ∑ i ∈ S, F.retained i a * F.retained i b ∂μ ∂μ ≤
+    μ.real Set.univ * (4 * A ^ 2 * W * CriticalLattice.Filtering.Window.series k q)
+'CriticalLattice.Filtering.Window.Frame.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Window.regular_concentration {d : ℕ} {u : CriticalLattice.Point d → ℝ} (hd : 3 ≤ d)
+  (hu : CriticalLattice.Harmonic u) (hz : CriticalLattice.ZeroType u) (hc : CriticalLattice.SmallLowerSet u 0)
+  (hn : ∃ x, u x < 0) (hf : ∃ x, u x ≠ u 0) :
+  ∃ γ,
+    0 < γ ∧
+      γ < 1 ∧
+        ∃ J,
+          2 ≤ J ∧
+            256 * ↑d ≤ γ * ↑J ∧
+              ∀ (D : ℝ),
+                0 < D →
+                  ∀ (N : ℕ),
+                    ∃ r ≥ N,
+                      CriticalLattice.Filtering.Window.RegularScale u γ D r ∧
+                        CriticalLattice.Filtering.Window.Concentration u γ r J
+'CriticalLattice.Filtering.Window.regular_concentration' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Window.of_local {d : ℕ} (hd : 3 ≤ d) (hs : CriticalLattice.Filtering.Window.LocalInput d) :
+  CriticalLattice.Filtering.WindowCount d
+'CriticalLattice.Filtering.Window.of_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Window.gaussian_of_local {d : ℕ} (hd : 3 ≤ d)
+  (hs : CriticalLattice.Filtering.Window.LocalInput d) : CriticalLattice.Filtering.Gaussian d
+'CriticalLattice.Filtering.Window.gaussian_of_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Window.midpoint_law {d : ℕ} (u : CriticalLattice.Point d → ℝ) (r : ℕ) (a b : Fin d → ℝ)
+  (x : CriticalLattice.Point d) :
+  CriticalLattice.Filtering.Window.affinity u r a b x / CriticalLattice.Filtering.Window.affinitySum u r a b =
+    CriticalLattice.Filtering.Window.weight u r (CriticalLattice.Filtering.Window.midpointCenter a b) x /
+      CriticalLattice.Filtering.Window.totalWeight u r (CriticalLattice.Filtering.Window.midpointCenter a b)
+'CriticalLattice.Filtering.Window.midpoint_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+CriticalLattice.Filtering.Window.slab_tail {d r : ℕ} {u : CriticalLattice.Point d → ℝ} {a b : Fin d → ℝ}
+  (ha : 0 < CriticalLattice.Filtering.Window.totalWeight u r a)
+  (hb : 0 < CriticalLattice.Filtering.Window.totalWeight u r b)
+  (hh :
+    CriticalLattice.Filtering.Window.totalWeight u r a * CriticalLattice.Filtering.Window.totalWeight u r b ≤
+      4 * CriticalLattice.Filtering.Window.affinitySum u r a b ^ 2)
+  {t : ℝ} (ht : 0 < t) {S : Finset (CriticalLattice.Point d)} (hs : S ⊆ CriticalLattice.box d (4 * r))
+  (he :
+    ∀ x ∈ S,
+      t ^ 2 * CriticalLattice.Filtering.Window.law u r b x ≤ CriticalLattice.Filtering.Window.law u r a x ∨
+        t ^ 2 * CriticalLattice.Filtering.Window.law u r a x ≤ CriticalLattice.Filtering.Window.law u r b x) :
+  t * ∑ x ∈ S, CriticalLattice.Filtering.Window.law u r (CriticalLattice.Filtering.Window.midpointCenter a b) x ≤ 4
+'CriticalLattice.Filtering.Window.slab_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked axiom dependencies of all 1454 logical declarations. Union = [Quot.sound, Classical.choice, propext]

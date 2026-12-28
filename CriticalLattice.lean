@@ -3,3 +3,5 @@ import CriticalLattice.FirstOrder
 import CriticalLattice.Moment
 import CriticalLattice.External
 import CriticalLattice.Window
+import CriticalLattice.Revised
+import CriticalLattice.WindowMidpoint

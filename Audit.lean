@@ -265,6 +265,76 @@ import CriticalLattice
 #check CriticalLattice.Filtering.windows_of_estimates
 #print axioms CriticalLattice.Filtering.windows_of_estimates
 
+#print CriticalLattice.Filtering.Layer.Peeled
+#print CriticalLattice.Filtering.Layer.Transverse
+#print CriticalLattice.Filtering.Layer.MixedStep
+#print CriticalLattice.Filtering.Layer.Core
+#print CriticalLattice.Filtering.Layer.Remaining
+#print CriticalLattice.Tails.Approximation
+#print CriticalLattice.Filtering.Window.LocalInput
+#check CriticalLattice.Filtering.Generator.double
+#print axioms CriticalLattice.Filtering.Generator.double
+#check CriticalLattice.Filtering.Generator.grow
+#print axioms CriticalLattice.Filtering.Generator.grow
+#check CriticalLattice.Filtering.kernel_mass
+#print axioms CriticalLattice.Filtering.kernel_mass
+#check CriticalLattice.Filtering.Layer.uniform
+#print axioms CriticalLattice.Filtering.Layer.uniform
+#check CriticalLattice.Filtering.Layer.amplification
+#print axioms CriticalLattice.Filtering.Layer.amplification
+#check CriticalLattice.Filtering.Layer.support
+#print axioms CriticalLattice.Filtering.Layer.support
+#check CriticalLattice.Filtering.Layer.light_finite
+#print axioms CriticalLattice.Filtering.Layer.light_finite
+#check CriticalLattice.Filtering.Layer.average_tail
+#print axioms CriticalLattice.Filtering.Layer.average_tail
+#check CriticalLattice.Filtering.Layer.lift_parallel
+#print axioms CriticalLattice.Filtering.Layer.lift_parallel
+#check CriticalLattice.Filtering.Layer.mixed_cover
+#print axioms CriticalLattice.Filtering.Layer.mixed_cover
+#check CriticalLattice.Filtering.Layer.residual
+#print axioms CriticalLattice.Filtering.Layer.residual
+#check CriticalLattice.Filtering.Layer.Core.decompose
+#print axioms CriticalLattice.Filtering.Layer.Core.decompose
+#check CriticalLattice.Filtering.Layer.Core.constant
+#print axioms CriticalLattice.Filtering.Layer.Core.constant
+#check CriticalLattice.Filtering.Layer.Core.forward
+#print axioms CriticalLattice.Filtering.Layer.Core.forward
+#check CriticalLattice.Filtering.Layer.critical_real
+#print axioms CriticalLattice.Filtering.Layer.critical_real
+#check CriticalLattice.Filtering.Layer.critical_complex
+#print axioms CriticalLattice.Filtering.Layer.critical_complex
+#check CriticalLattice.Tails.transfer
+#print axioms CriticalLattice.Tails.transfer
+#check CriticalLattice.Tails.walk_point
+#print axioms CriticalLattice.Tails.walk_point
+#check CriticalLattice.Tails.propagate
+#print axioms CriticalLattice.Tails.propagate
+#check CriticalLattice.Tails.weak_of_approx
+#print axioms CriticalLattice.Tails.weak_of_approx
+#check CriticalLattice.Tails.lower_of_approximation
+#print axioms CriticalLattice.Tails.lower_of_approximation
+#check CriticalLattice.Tails.little_zero
+#print axioms CriticalLattice.Tails.little_zero
+#check CriticalLattice.Filtering.Window.power_growth
+#print axioms CriticalLattice.Filtering.Window.power_growth
+#check CriticalLattice.Filtering.Window.slow_liouville
+#print axioms CriticalLattice.Filtering.Window.slow_liouville
+#check CriticalLattice.Filtering.Window.regular_scale
+#print axioms CriticalLattice.Filtering.Window.regular_scale
+#check CriticalLattice.Filtering.Window.Frame.square
+#print axioms CriticalLattice.Filtering.Window.Frame.square
+#check CriticalLattice.Filtering.Window.regular_concentration
+#print axioms CriticalLattice.Filtering.Window.regular_concentration
+#check CriticalLattice.Filtering.Window.of_local
+#print axioms CriticalLattice.Filtering.Window.of_local
+#check CriticalLattice.Filtering.Window.gaussian_of_local
+#print axioms CriticalLattice.Filtering.Window.gaussian_of_local
+#check CriticalLattice.Filtering.Window.midpoint_law
+#print axioms CriticalLattice.Filtering.Window.midpoint_law
+#check CriticalLattice.Filtering.Window.slab_tail
+#print axioms CriticalLattice.Filtering.Window.slab_tail
+
 /- Inspect every logical declaration, including private and generated lemmas. -/
 set_option maxHeartbeats 0 in
 run_cmd do
